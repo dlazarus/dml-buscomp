@@ -86,7 +86,7 @@ Con `data/cal` (p000/p009/p018 rampas; p018/p087 bursts):
    después; error RMS de GR < 1 dB en la cola de 1 s.
 6. Retardo lineal (MLS): ~0 (nuestro camino sin OS) / 1.3 ms con OS (como el Neve).
 
-## 7. FUera de alcance (v1)
+## 7. Fuera de alcance (v1)
 
 LINK, EXT key, MIX, AUTO ratio/attack, headroom, FLAM/suma E, Oxford mod,
 limitador, RMS alternativo, estereo dual-mono.
