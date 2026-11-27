@@ -85,6 +85,89 @@ void drawScrew(cairo_t *cr, double x, double y, double r) {
   cairo_stroke(cr);
 }
 
+// ---- texturas (capas A/B; ver apolo_gcomp_set_texfx) ------------------------
+// Con g_tex=0 el panel es el vectorial plano actual; con g_tex=1 se añaden:
+//  1) chapa con veta "hairline" + viñeta de luz desde arriba-izquierda
+//  2) bisel del VU con filo superior claro e inferior oscuro (fresado)
+//  3) reflejo del cristal del reloj (por encima de la aguja)
+//  4) sombra proyectada bajo cada knob
+static int g_tex = 0;
+extern "C" EXPORT void apolo_gcomp_set_texfx(int on) { g_tex = on ? 1 : 0; }
+
+static void texPanel(cairo_t *cr) {
+  // veta horizontal sutil (cepillado): lineas de alfa infimo, LCG con semilla fija
+  roundRect(cr, 0, 0, UI_W, UI_H, PANEL_RAD);
+  cairo_clip(cr);
+  unsigned st = 0x5EED1073u;
+  auto rndf = [&st]() { st = st * 1664525u + 1013904223u; return (double)(st >> 8) / 16777216.0; };
+  cairo_set_line_width(cr, 0.7);
+  for (double y = 2; y < UI_H; y += 1.7 + rndf() * 2.6) {
+    double a = 0.006 + rndf() * 0.010;
+    double c = rndf() < 0.62 ? 1.0 : 0.0;
+    cairo_set_source_rgba(cr, c, c, c, a);
+    cairo_move_to(cr, 0, y); cairo_line_to(cr, UI_W, y); cairo_stroke(cr);
+  }
+  // viñeta diagonal (luz arriba-izq, sombra abajo-der)
+  cairo_pattern_t *vg = cairo_pattern_create_linear(0, 0, UI_W * 0.55, UI_H);
+  cairo_pattern_add_color_stop_rgba(vg, 0.0, 1, 1, 1, 0.035);
+  cairo_pattern_add_color_stop_rgba(vg, 0.45, 1, 1, 1, 0.0);
+  cairo_pattern_add_color_stop_rgba(vg, 1.0, 0, 0, 0, 0.06);
+  cairo_set_source(cr, vg);
+  cairo_rectangle(cr, 0, 0, UI_W, UI_H);
+  cairo_fill(cr);
+  cairo_pattern_destroy(vg);
+  cairo_reset_clip(cr);
+}
+
+static void texBevel(cairo_t *cr) {
+  // filo del bisel: luz arriba, sombra abajo; y rebaje interior de la cara
+  cairo_set_line_width(cr, 1.0);
+  cairo_move_to(cr, VU_BX + 5, VU_BY + 0.5);
+  cairo_line_to(cr, VU_BX + VU_BW - 5, VU_BY + 0.5);
+  cairo_set_source_rgba(cr, 1, 1, 1, 0.30); cairo_stroke(cr);
+  cairo_move_to(cr, VU_BX + 5, VU_BY + VU_BH - 0.5);
+  cairo_line_to(cr, VU_BX + VU_BW - 5, VU_BY + VU_BH - 0.5);
+  cairo_set_source_rgba(cr, 0, 0, 0, 0.35); cairo_stroke(cr);
+  // sombra interior bajo el borde superior de la cara (el cristal enmarca)
+  cairo_set_line_width(cr, 1.6);
+  cairo_move_to(cr, VU_FX + 3, VU_FY + 0.8);
+  cairo_line_to(cr, VU_FX + VU_FW - 3, VU_FY + 0.8);
+  cairo_set_source_rgba(cr, 0, 0, 0, 0.45); cairo_stroke(cr);
+}
+
+static void texGlass(cairo_t *cr) {
+  // reflejo del cristal: dos franjas diagonales sobre la cara (encima de la aguja)
+  roundRect(cr, VU_FX, VU_FY, VU_FW, VU_FH, 3);
+  cairo_clip(cr);
+  cairo_set_source_rgba(cr, 1, 1, 1, 0.055);
+  cairo_move_to(cr, VU_FX + 8, VU_FY + VU_FH * 0.60);
+  cairo_line_to(cr, VU_FX + VU_FW * 0.42, VU_FY - 2);
+  cairo_line_to(cr, VU_FX + VU_FW * 0.62, VU_FY - 2);
+  cairo_line_to(cr, VU_FX + VU_FW * 0.20, VU_FY + VU_FH * 0.75);
+  cairo_close_path(cr); cairo_fill(cr);
+  cairo_set_source_rgba(cr, 1, 1, 1, 0.035);
+  cairo_move_to(cr, VU_FX + VU_FW * 0.30, VU_FY + VU_FH * 0.95);
+  cairo_line_to(cr, VU_FX + VU_FW * 0.74, VU_FY - 2);
+  cairo_line_to(cr, VU_FX + VU_FW * 0.80, VU_FY - 2);
+  cairo_line_to(cr, VU_FX + VU_FW * 0.40, VU_FY + VU_FH * 1.02);
+  cairo_close_path(cr); cairo_fill(cr);
+  cairo_reset_clip(cr);
+}
+
+static void texKnobShadow(cairo_t *cr, double cx, double cy, double r) {
+  // sombra proyectada difuminada (dos capas achatadas, desplazada abajo-der)
+  for (int k = 0; k < 2; ++k) {
+    double o = k ? 1.2 : 2.4, rr = r + (k ? 1.5 : 3.5);
+    cairo_save(cr);
+    cairo_translate(cr, cx + 1.0 + k, cy + o + 2.0);
+    cairo_scale(cr, 1.0, 0.62);
+    cairo_arc(cr, 0, 0, rr, 0, 2 * M_PI);
+    cairo_set_source_rgba(cr, 0, 0, 0, k ? 0.12 : 0.07);
+    cairo_fill(cr);
+    cairo_restore(cr);
+  }
+}
+
 // ---- medidor VU -------------------------------------------------------------
 void drawVu(cairo_t *cr, double needle) {
   // bisel metálico
@@ -247,6 +330,7 @@ void paint_ui(cairo_t *cr, const double v[P_NPARAMS], double needle) {
   cairo_set_line_width(cr, 1.0);
   cairo_set_source_rgba(cr, 1, 1, 1, 0.14);
   cairo_stroke(cr);
+  if (g_tex) texPanel(cr);
 
   // tornillos de las esquinas (superiores del rack)
   drawScrew(cr, 42, TITLE_Y, 9);
@@ -278,6 +362,7 @@ void paint_ui(cairo_t *cr, const double v[P_NPARAMS], double needle) {
 
   // VU + tornillo decorativo
   drawVu(cr, needle);
+  if (g_tex) { texBevel(cr); texGlass(cr); }
   drawScrew(cr, VCX, VU_SCREW_Y, 11);
 
   // botón IN (blanco cuando activo, como el ref.; gris apagado en bypass)
@@ -302,6 +387,7 @@ void paint_ui(cairo_t *cr, const double v[P_NPARAMS], double needle) {
       true, in ? 0.08 : 0.75, in ? 0.08 : 0.75, in ? 0.10 : 0.78);
 
   // knobs
+  for (const KnobUI &k : KNOBS) if (g_tex) texKnobShadow(cr, k.cx, k.cy, k.r);
   for (const KnobUI &k : KNOBS) drawKnob(cr, k, v[k.param]);
 
   // pie centrado (el indicador OS vive en el logo "APOLO" de arriba)

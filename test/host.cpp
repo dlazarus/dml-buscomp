@@ -361,6 +361,13 @@ int main(int argc, char **argv) {
   if (render) {
     double shown[8] = {4, 6, 2, 4, 2, 3, 1, 1};  // OS=1: se ve el LED rojo del logo
     CHECK(render("gui_preview.png", shown, 8.3) == 0, "render gui_preview.png");
+    // A/B de texturas: misma escena con y sin capas realistas
+    auto setTex = (void (*)(int))dlsym(lib, "apolo_gcomp_set_texfx");
+    if (setTex) {
+      setTex(0); CHECK(render("gui_A_plano.png", shown, 8.3) == 0, "render A (plano)");
+      setTex(1); CHECK(render("gui_B_texturas.png", shown, 8.3) == 0, "render B (texturas)");
+      setTex(0);
+    }
     CHECK(render("gui_default.png", nullptr, 0.0) == 0, "render gui_default.png");
   }
 
