@@ -242,6 +242,70 @@ int main(int argc, char **argv) {
     CHECK(rOn > rOff * 2.0, "HPF 185 quita graves del sidechain (menos GR)");
   }
 
+  // conmutacion OS: dip corto (~3 ms), sin segundo hueco, sin clics
+  {
+    InQueue iq{};
+    iq.n = 3;
+    fillEv(iq.evs[0], 6, 1.0);   // IN activo
+    fillEv(iq.evs[1], 7, 0.0);   // OS OFF
+    fillEv(iq.evs[2], 0 /*P_THRESHOLD*/, 8.0);
+    const clap_input_events_t INQ = {&iq, InQueue::size, InQueue::get};
+    for (uint32_t i = 0; i < N; ++i) {
+      double s = 0.5 * sin(2 * M_PI * 258.3984375 * i / 44100.0);  // 3 periodos exactos por bloque: sin artefacto de frontera
+      inL[i] = inR[i] = (float)s;
+    }
+    clap_process_t prS = mkProc(&INQ);
+    p->process(p, &prS);
+    clap_process_t idleO = mkProc(&EMPTYQ);
+    for (int k = 0; k < 30; ++k) p->process(p, &idleO);   // estabilizar
+
+    auto analyze = [&](std::vector<float> &v, const char *tag) {
+      double maxJump = 0; int run = 0, maxRun = 0;
+      for (size_t i = 1; i < v.size(); ++i) {
+        double d = fabs((double)v[i] - v[i - 1]);
+        if (d > maxJump) maxJump = d;
+        if (fabs(v[i]) < 0.004) { if (++run > maxRun) maxRun = run; } else run = 0;
+      }
+      printf("       OS %s: salto max=%.4f, silencio max=%d muestras (%.1f ms)\n",
+             tag, maxJump, maxRun, 1000.0 * maxRun / 44100.0);
+      return std::make_pair(maxJump, maxRun);
+    };
+
+    // --- activar OS ---
+    InQueue iq2{}; iq2.n = 1; fillEv(iq2.evs[0], 7, 1.0);
+    const clap_input_events_t INQ2 = {&iq2, InQueue::size, InQueue::get};
+    clap_process_t prT = mkProc(&INQ2);
+    std::vector<float> cap;
+    for (int k = 0; k < 6; ++k) {
+      memset(outL, 0, sizeof outL);
+      p->process(p, &prT);
+      prT.in_events = &EMPTYQ;      // el evento solo en el primer bloque
+      cap.insert(cap.end(), outL, outL + N);
+    }
+    auto on = analyze(cap, "OFF->ON ");
+    // --- desactivar OS ---
+    InQueue iq3{}; iq3.n = 1; fillEv(iq3.evs[0], 7, 0.0);
+    const clap_input_events_t INQ3 = {&iq3, InQueue::size, InQueue::get};
+    clap_process_t prU = mkProc(&INQ3);
+    cap.clear();
+    for (int k = 0; k < 6; ++k) {
+      memset(outL, 0, sizeof outL);
+      p->process(p, &prU);
+      prU.in_events = &EMPTYQ;
+      cap.insert(cap.end(), outL, outL + N);
+    }
+    auto off = analyze(cap, "ON->OFF");
+    CHECK(on.first < 0.05 && off.first < 0.05, "conmutar OS no produce clic (salto <0.05)");
+    CHECK(on.second < 220 && off.second < 220, "silencio de conmutacion < 5 ms (sin 2º hueco)");
+    // volver a defaults relativos al test siguiente
+    InQueue iq4{}; iq4.n = 2;
+    fillEv(iq4.evs[0], 6, 1.0); fillEv(iq4.evs[1], 0, 0.0);
+    const clap_input_events_t INQ4 = {&iq4, InQueue::size, InQueue::get};
+    clap_process_t prR = mkProc(&INQ4);
+    p->process(p, &prR);
+    for (int k = 0; k < 10; ++k) p->process(p, &idleO);
+  }
+
   // true-peak L/R dominante: señal solo por L comprime igual que en L+R suma
   // (comprobación suave: salida con L-only < salida con ambos canales)
   // automatisation events no re-emitidos

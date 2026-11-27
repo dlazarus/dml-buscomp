@@ -133,7 +133,7 @@ struct GCompDSP {
   OS4 osL, osR;
   // dip anti-click al conmutar OS (como el Neve): 0 estable, 1 baja, 3 warmup, 2 sube
   bool osState = false; int fph = 0, fc = 0;
-  static const int FLEN = 96, WARM = 192;
+  static const int FLEN = 64, WARM = 24;   // dip ~3 ms; FIR pre-calentado => sin 2º hueco
   double curEnv = 1.0;
 
   void setSampleRate(double sr) { fs = sr; kSm = 1.0 - std::exp(-1.0 / (sr * CV_TAU));
@@ -276,48 +276,54 @@ struct GCompDSP {
   void process(double *const *ins, double *const *outs, int nFrames) {
     const double *inL = ins[0], *inR = ins[1];
     double *outL = outs[0], *outR = outs[1];
-    // dip anti-click al cambiar modo OS
-    double env = curEnv;
-    if (osState != os) { if (fph == 0) fph = 1, fc = 0; }
-    if (fph == 1) {
-      fc++; env = 0.5 - 0.5 * std::cos(M_PI * fc / FLEN);
-      if (fc >= FLEN) { fph = os ? 3 : 0; if (!os) { osState = false; osL.reset(); osR.reset(); } fc = 0; }
-    } else if (fph == 3) {
-      env = 0; fc++;
-      if (fc >= WARM) { osState = true; fph = 2; fc = 0; }
-    } else if (fph == 2) {
-      fc++; env = 0.5 + 0.5 * std::cos(M_PI + M_PI * fc / FLEN);
-      if (fc >= FLEN) { fph = 0; fc = 0; }
-    }
-    curEnv = env;
-
-    if (!osState) {
-      for (int i = 0; i < nFrames; ++i) {
-        double L = inL[i], R = inR[i];
-        double gr = updateDetector(L, R);
-        processOne(L, R, gr);
-        updateMeter(bypass ? 0.0 : gr);
-        outL[i] = L * env; outR[i] = R * env;
+    // Dip anti-click al conmutar OS, AVANZADO POR MUESTRA (el bug original
+    // avanzaba por bloque: con blocks de 512-1024 el "dip" duraba cientos de
+    // ms). Bajada cos (1->0) mientras se PRE-CALIENTA el FIR del camino OS
+    // (asi entra "caliente" y no hay segundo hueco), retencion a 0 y subida.
+    // Total ~152 muestras (~3 ms); silencio pleno ~24 (~0.5 ms).
+    const double dtc = M_PI;  // fase por muestra en las rampas cos
+    for (int i = 0; i < nFrames; ++i) {
+      double env;
+      if (osState != os && fph == 0) { fph = 1; fc = 0; }
+      if (fph == 0) env = 1.0;
+      else if (fph == 1) {
+        fc++; env = 0.5 + 0.5 * std::cos(dtc * fc / FLEN);        // 1 -> 0
+        if (fc >= FLEN) {
+          fph = os ? 3 : 2;   // OFF sin retencion: bajada + subida simetricas
+          if (!os) { osState = false; osL.reset(); osR.reset(); }
+          fc = 0;
+        }
+      } else if (fph == 3) {
+        env = 0; fc++;
+        if (fc >= WARM) { osState = true; fph = 2; fc = 0; }
+      } else {
+        fc++; env = 0.5 + 0.5 * std::cos(M_PI + dtc * fc / FLEN); // 0 -> 1
+        if (fc >= FLEN) { fph = 0; fc = 0; }
       }
-    } else {
-      auto shape = [this](double x) { return x; };  // la GR se aplica a x4 abajo
-      // camino OS: subida, VCA a 4x (los cambios rápidos de gain con 0.1 ms
-      // de attack generan laterales; el FIR los limpia), bajada
-      double inv = 1.0 / nFrames; (void)inv;
-      for (int i = 0; i < nFrames; ++i) {
-        double L = inL[i], R = inR[i];
-        double gr = updateDetector(L, R);
-        double grg = cvSmooth(gr);
-        double gainDb = (bypass ? 0.0 : mkDb - grg);   // bypass puro: sin make-up
-        double g = std::pow(10.0, gainDb / 20.0);
-        gSle += (g - gSle) * kSle; g = gSle;           // rampa ~2 ms
-        double h2 = (!bypass && grg > 0.01) ? VCA_H2 * (grg / 20.0) : 0.0;
-        auto shp = [g, h2](double x) { double y = x * g; if (h2) y += h2 * y * y; return y; };
-        double ol = osL.run(L, shp), or_ = osR.run(R, shp);
-        (void)shape;
-        updateMeter(bypass ? 0.0 : gr);
-        outL[i] = ol * env; outR[i] = or_ * env;
+      curEnv = env;
+      const bool audibleOs = osState;                // camino audible ahora
+      // alimentar el FIR x4 de forma CONTINUA durante toda la transicion a OS
+      // (bajada y retencion): si se corta, el hueco viaja por el filtro y sale
+      // como un clic al final de la subida
+      const bool warmOs = (os && !osState && (fph == 1 || fph == 3));
+      double L = inL[i], R = inR[i];
+      double gr = updateDetector(L, R);
+      double grg = cvSmooth(gr);
+      double gainDb = bypass ? 0.0 : mkDb - grg;     // bypass puro: sin make-up
+      double g = std::pow(10.0, gainDb / 20.0);
+      gSle += (g - gSle) * kSle; g = gSle;           // rampa ~2 ms (IN, OS)
+      double h2 = (!bypass && grg > 0.01) ? VCA_H2 * (grg / 20.0) : 0.0;
+      auto shp = [g, h2](double x) { double y = x * g; if (h2) y += h2 * y * y; return y; };
+      double ol, or_;
+      if (audibleOs) {
+        ol = osL.run(L, shp); or_ = osR.run(R, shp);
+      } else {
+        ol = vcaSample(L, g, bypass ? 0 : grg);
+        or_ = vcaSample(R, g, bypass ? 0 : grg);
+        if (warmOs) { osL.run(L, shp); osR.run(R, shp); }  // pre-calienta sin sonar
       }
+      outL[i] = ol * env; outR[i] = or_ * env;
+      updateMeter(bypass ? 0.0 : gr);
     }
   }
 };
