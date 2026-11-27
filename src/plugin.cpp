@@ -36,7 +36,7 @@ static const char *const PLUGIN_FEATURES[] = {
 static const clap_plugin_descriptor_t PLUGIN_DESC = {
     CLAP_VERSION,
     "com.apolo.gcomp",   // id
-    "Apolo G-Comp",      // name
+    "Apolo Bus-Comp",     // name (el id com.apolo.gcomp no cambia: proyectos viejos siguen cargando)
     "Apolo",             // vendor
     "", "", "",
     "1.0.0",
@@ -360,7 +360,7 @@ static bool G_create(const clap_plugin_t *p, const char *api, bool floating) {
   if (m->editor) return false;
   m->editor = Editor::create(m, floating);
   if (!m->editor) {
-    m->log("Apolo G-Comp: no se pudo abrir la conexion X11");
+    m->log("Apolo Bus-Comp: no se pudo abrir la conexion X11");
     return false;
   }
   return true;
