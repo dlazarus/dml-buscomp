@@ -253,8 +253,22 @@ void paint_ui(cairo_t *cr, const double v[P_NPARAMS], double needle) {
   drawScrew(cr, UI_W - 42, TITLE_Y, 9);
 
   // título
-  txt(cr, 92, TITLE_Y, "APOLO", 17, true, 0.95, 0.95, 0.95);
-  txt(cr, 192, TITLE_Y, "G-COMP", 17, true, 0.95, 0.95, 0.95);
+  // "APOLO" es el piloto/toggle del oversampling x4 (clic), al estilo del
+  // Neve 1073: con OS activo brilla en rojo brillante con halo radial
+  if (v[P_OS] > 0.5) {
+    cairo_pattern_t *gl = cairo_pattern_create_radial(LOGO_X, LOGO_Y, 3,
+                                                      LOGO_X, LOGO_Y, 34);
+    cairo_pattern_add_color_stop_rgba(gl, 0.0, 1.0, 0.15, 0.08, 0.45);
+    cairo_pattern_add_color_stop_rgba(gl, 1.0, 1.0, 0.15, 0.08, 0.0);
+    cairo_set_source(cr, gl);
+    cairo_rectangle(cr, LOGO_X - 42, LOGO_Y - 24, 84, 48);
+    cairo_fill(cr);
+    cairo_pattern_destroy(gl);
+    txt(cr, LOGO_X, LOGO_Y, "APOLO", 17, true, 0.98, 0.16, 0.10);
+  } else {
+    txt(cr, LOGO_X, LOGO_Y, "APOLO", 17, true, 0.95, 0.95, 0.95);
+  }
+  txt(cr, 198, TITLE_Y, "BUS-COMP", 17, true, 0.95, 0.95, 0.95);
 
   // línea redonda interior que enmarca los mandos (ref.)
   roundRect(cr, 24, 40, UI_W - 48, 590, 14);
@@ -290,12 +304,9 @@ void paint_ui(cairo_t *cr, const double v[P_NPARAMS], double needle) {
   // knobs
   for (const KnobUI &k : KNOBS) drawKnob(cr, k, v[k.param]);
 
-  // pie
-  txt(cr, UI_W / 2 + 14, FOOT_Y, "STEREO BUS COMPRESSOR", 10.5, true,
+  // pie centrado (el indicador OS vive en el logo "APOLO" de arriba)
+  txt(cr, UI_W / 2, FOOT_Y, "STEREO BUS COMPRESSOR", 10.5, true,
       0.85, 0.85, 0.85);
-  // OS extra (discreto)
-  txt(cr, OS_X, OS_Y, v[P_OS] > 0.5 ? "OS x4 ON" : "OS x4", 8.5, true,
-      v[P_OS] > 0.5 ? 0.55 : 0.42, v[P_OS] > 0.5 ? 0.72 : 0.42, v[P_OS] > 0.5 ? 0.88 : 0.45);
 }
 
 // ---------------------------------------------------------------------------
@@ -392,8 +403,8 @@ struct Editor::Impl {
         paint();
         return;
       }
-      // toggle OS
-      if (std::fabs(x - OS_X) < 24 && std::fabs(y - OS_Y) < 9) {
+      // toggle OS: el "APOLO" del titulo (LED rojo cuando activo)
+      if (std::fabs(x - LOGO_X) < LOGO_HW && std::fabs(y - LOGO_Y) < LOGO_HH) {
         setVal(P_OS, val(P_OS) > 0.5 ? 0 : 1);
         paint();
         return;

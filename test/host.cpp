@@ -359,7 +359,7 @@ int main(int argc, char **argv) {
   auto render = (int (*)(const char *, const double *, double))dlsym(lib, "apolo_gcomp_render_png");
   CHECK(render != nullptr, "simbolo apolo_gcomp_render_png");
   if (render) {
-    double shown[8] = {4, 6, 2, 4, 2, 3, 1, 0};
+    double shown[8] = {4, 6, 2, 4, 2, 3, 1, 1};  // OS=1: se ve el LED rojo del logo
     CHECK(render("gui_preview.png", shown, 8.3) == 0, "render gui_preview.png");
     CHECK(render("gui_default.png", nullptr, 0.0) == 0, "render gui_default.png");
   }

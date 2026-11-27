@@ -56,5 +56,7 @@ static const KnobUI KNOBS[6] = {
 };
 
 // ---- extras ----------------------------------------------------------------
-static const double OS_X = 42, OS_Y = 612;   // toggle OS x4 (extra)
-static const double FOOT_Y = 612;            // "STEREO BUS COMPRESSOR"
+// "APOLO" del titulo es el LED/toggle del oversampling x4 (estilo Neve 1073)
+static const double LOGO_X = 92, LOGO_Y = TITLE_Y;   // centro del texto "APOLO"
+static const double LOGO_HW = 34, LOGO_HH = 12;      // semi-caja util
+static const double FOOT_Y = 612;            // "STEREO BUS COMPRESSOR" centrado
