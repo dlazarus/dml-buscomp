@@ -120,6 +120,7 @@ struct GCompDSP {
   bool inRelA = false;                // AUTO en modo release (latch)
   double gr0A = 0, AA = 0, mFA = 1, mSA = 1;  // GR0, share, multiplicadores
   double grSm = 0.0, kSm = 0.0;       // CV filtrada para la ganancia (no meter)
+  double gSle = 1.0, kSle = 0.0;      // rampa de ganancia anti-clic (~2 ms)
   double meter = 0.0;                 // GR suavizada para aguja (dB)
   double ndlX = 0.0, ndlV = 0.0;      // aguja: posición y velocidad
   OS4 osL, osR;
@@ -128,12 +129,13 @@ struct GCompDSP {
   static const int FLEN = 96, WARM = 192;
   double curEnv = 1.0;
 
-  void setSampleRate(double sr) { fs = sr; kSm = 1.0 - std::exp(-1.0 / (sr * CV_TAU)); }
+  void setSampleRate(double sr) { fs = sr; kSm = 1.0 - std::exp(-1.0 / (sr * CV_TAU));
+    kSle = 1.0 - std::exp(-1.0 / (sr * 2.0e-3)); }
   void reset() {
     scXp[0] = scXp[1] = scYp[0] = scYp[1] = 0;
     grv = 0; grSm = 0;
     uA = vA = 0; pk = -200.0; lastT = 0; relCnt = 0; inRelA = false;
-    gr0A = 0; AA = 0; mFA = mSA = 1; meter = 0; ndlX = ndlV = 0;
+    gr0A = 0; AA = 0; mFA = mSA = 1; meter = 0; ndlX = ndlV = 0; gSle = 1.0;
     osL.reset(); osR.reset();
   }
   // al cargar estado con OS=1: sincronizar sin dip
@@ -254,9 +256,13 @@ struct GCompDSP {
     double grg = cvSmooth(gr);
     double gainDb = mkDb - grg;
     double g = std::pow(10.0, gainDb / 20.0);
-    if (bypass) g = std::pow(10.0, mkDb / 20.0);   // original: el make-up sigue activo
-    L = vcaSample(L, g, bypass ? 0 : grg);
-    R = vcaSample(R, g, bypass ? 0 : grg);
+    if (bypass) g = 1.0;   // IN apagado = bypass puro (el make-up NO se aplica:
+                           // A/B con niveles iguales; ver README)
+    // rampa de ganancia ~2 ms: evita clics al conmutar IN con GR/make-up altos
+    gSle += (g - gSle) * kSle;
+    double gs = gSle;
+    L = vcaSample(L, gs, bypass ? 0 : grg);
+    R = vcaSample(R, gs, bypass ? 0 : grg);
   }
 
   void process(double *const *ins, double *const *outs, int nFrames) {
@@ -294,8 +300,9 @@ struct GCompDSP {
         double L = inL[i], R = inR[i];
         double gr = updateDetector(L, R);
         double grg = cvSmooth(gr);
-        double gainDb = (bypass ? mkDb : mkDb - grg);
+        double gainDb = (bypass ? 0.0 : mkDb - grg);   // bypass puro: sin make-up
         double g = std::pow(10.0, gainDb / 20.0);
+        gSle += (g - gSle) * kSle; g = gSle;           // rampa ~2 ms
         double h2 = (!bypass && grg > 0.01) ? VCA_H2 * (grg / 20.0) : 0.0;
         auto shp = [g, h2](double x) { double y = x * g; if (h2) y += h2 * y * y; return y; };
         double ol = osL.run(L, shp), or_ = osR.run(R, shp);

@@ -188,7 +188,7 @@ int main(int argc, char **argv) {
     CHECK(fabs(ob - i0) < 0.01 * i0 + 1e-4, "IN apagado = transparencia total");
   }
 
-  // make-up activo CON bypass (comportamiento del original)
+  // IN apagado = bypass PURO: el make-up tampoco se aplica (A/B nivelado)
   {
     InQueue iq{};
     iq.n = 2;
@@ -201,8 +201,13 @@ int main(int argc, char **argv) {
     clap_process_t idleM = mkProc(&EMPTYQ);
     p->process(p, &idleM);
     double om = rms(outL, N);
-    printf("       bypass+makeup+6: rms=%.4f (x%.2f)\n", om, om / i0);
-    CHECK(om > i0 * 1.8 && om < i0 * 2.2, "make-up +6 dB aplica x2 incluso en bypass");
+    // dejar que pase la rampa anti-clic de 2 ms (~90 muestras)
+    for (int k = 0; k < 4; ++k) p->process(p, &idleM);
+    memset(outL, 0, sizeof outL);
+    p->process(p, &idleM);
+    om = rms(outL, N);
+    printf("       bypass+makeup+6: rms=%.4f (in=%.4f, x%.2f)\n", om, i0, om / i0);
+    CHECK(fabs(om - i0) < 0.01 * i0 + 1e-4, "bypass ignora el make-up (unidad)");
   }
 
   // HPF sidechain: con 60 Hz + HPF 185 la compresión cae mucho

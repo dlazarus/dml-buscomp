@@ -16,7 +16,11 @@ sin frameworks).
   .1/.3/.6/1.2/**AUTO** (AUTO = red de dos polos program-dependent
   ajustada contra las colas CV reales: share rápido A=1−1.3·v/T).
 - **VCA** con 2º armónico −75 dB dominante (gyraf) y CV filtrada.
-- **Make-up activo con bypass** (comportamiento de la consola).
+- **IN apagado = bypass puro**: sin compresión **ni make-up**, para A/B con
+  niveles iguales (rampa anti-clic 2 ms). Único desvío deliberado del original
+  (en la consola el make-up seguía activo en bypass); ver `docs/ESPEC.md` §4.
+- **VCA con 2º armónico −75 dB** — única distorsión del modelo; **no** hay
+  emulación de transformadores.
 - Medidor VU 0–20 dB "dB COMPRESSION" con aguja amortiguada (~25 FPS).
 - Oversampling x4 opcional (FIR polifásico, toggle "OS x4" bajo el IN).
 - GUI vectorial pura (Cairo) inspirada en el frontal del SSL 500 G-Comp
@@ -41,7 +45,7 @@ Verificaciones:
 
 Insertar `CLAP: Apolo G-Comp (Apolo)` en un bus. Parámetros: Threshold
 −20..+20, Make Up −5..+15, Attack/Release/Ratio/HPF con detentes, IN
-(bypass con make-up vivo), OS x4. Interacción: arrastre vertical, rueda
+(bypass puro: sin make-up), OS x4. Interacción: arrastre vertical, rueda
 =paso fino, doble clic=valor nominal. Proyecto de prueba:
 `test-reaper-gcomp.rpp` (necesita `Media/sine220.wav` junto al .rpp).
 

@@ -59,13 +59,17 @@ detección:   │  rect|·| por canal → max(L,R) dominante → (HPF SC antes d
 - THD: H2 ~ −75 dB con GR profunda (proporcional a GR) — se modela como no
   linealidad suave en el VCA; OS ×4 para el aliasing.
 
-## 4. Bypass (IN) — comportamiento original
+## 4. Bypass (IN)
 
-- IN off: el sidechain se descongela (GR→0 con release), pero **el make-up sigue
-  aplicado** (gyraf: "the makeup gain pot is active all the time, so when bypassed
-  there's excess gain"; guía 500: "the main VCA is permanently in circuit; the
-  sidechain is enabled by the IN switch"). La GUI lo indica (el LED/aguja se apaga,
-  el knob de make-up sigue activo).
+- **Implementado**: IN off = bypass puro — ni compresión **ni make-up** (g=1.0),
+  con rampa de ganancia anti-clic de ~2 ms. Motivo: comparación A/B del nivel
+  comprimido vs. original sin que el make-up envene la subida (decisión del
+  usuario, 27-nov; host lo verifica: "bypass ignora el make-up (unidad)").
+- *Nota histórica*: el hardware no se comportaba así — gyraf: "the makeup gain
+  pot is active all the time, so when bypassed there's excess gain"; guía 500:
+  "the main VCA is permanently in circuit; the sidechain is enabled by the IN
+  switch". Aquí nos desviamos deliberadamente por usabilidad; la GR y la aguja
+  sí se comportan como el original (sidechain descongelado, aguja a 0).
 
 ## 5. Meter
 
