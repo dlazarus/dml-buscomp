@@ -118,9 +118,9 @@ void drawVu(cairo_t *cr, double needle) {
   for (double m : VU_TICKS) {
     double ang = -VU_ANG + (m / VU_MAX) * 2 * VU_ANG;
     double x0, y0, x1, y1;
-    polar(VCX, VCY, VRAD - 12, ang, &x0, &y0);
+    polar(VCX, VCY, VRAD - 16, ang, &x0, &y0);
     polar(VCX, VCY, VRAD, ang, &x1, &y1);
-    cairo_set_line_width(cr, 1.5);
+    cairo_set_line_width(cr, 2.0);
     cairo_set_source_rgb(cr, 0.92, 0.92, 0.92);
     cairo_move_to(cr, x0, y0);
     cairo_line_to(cr, x1, y1);
@@ -128,22 +128,22 @@ void drawVu(cairo_t *cr, double needle) {
     double lx, ly;
     char buf[8];
     snprintf(buf, sizeof buf, "%.0f", m);
-    polar(VCX, VCY, VRAD - 24, ang, &lx, &ly);
-    txt(cr, lx, ly, buf, 10);
+    polar(VCX, VCY, VRAD - 32, ang, &lx, &ly);
+    txt(cr, lx, ly, buf, 12.5);
   }
-  txt(cr, VCX, 104, "dB", 13);
-  txt(cr, VCX, 120, "COMPRESSION", 9.5);
+  txt(cr, VCX, 128, "dB", 16);
+  txt(cr, VCX, 148, "COMPRESSION", 11.5);
 
   // aguja blanca con sombra
   double ang = -VU_ANG + (needle < 0 ? 0 : (needle > VU_MAX ? VU_MAX * 1.1 : needle)) / VU_MAX * 2 * VU_ANG;
   double nx, ny;
   polar(VCX, VCY, VRAD - 12, ang, &nx, &ny);
-  cairo_set_line_width(cr, 2.6);
+  cairo_set_line_width(cr, 3.4);
   cairo_set_source_rgba(cr, 0, 0, 0, 0.55);
   cairo_move_to(cr, VCX + 1.5, VCY + 1.5);
   cairo_line_to(cr, nx + 1.5, ny + 1.5);
   cairo_stroke(cr);
-  cairo_set_line_width(cr, 1.5);
+  cairo_set_line_width(cr, 2.0);
   cairo_set_source_rgb(cr, 0.95, 0.95, 0.95);
   cairo_move_to(cr, VCX, VCY);
   cairo_line_to(cr, nx, ny);
@@ -151,7 +151,7 @@ void drawVu(cairo_t *cr, double needle) {
   cairo_restore(cr);
   // pivote
   cairo_set_source_rgb(cr, 0.85, 0.85, 0.85);
-  cairo_arc(cr, VCX, VCY - 1, 2.0, 0, 2 * M_PI);
+  cairo_arc(cr, VCX, VCY - 1, 2.6, 0, 2 * M_PI);
   cairo_fill(cr);
 }
 
@@ -164,37 +164,37 @@ void drawKnob(cairo_t *cr, const KnobUI &k, double v) {
     double ang = k.steps < 0 ? (-135 + 270.0 * i / 15)
                              : (-135 + 270.0 * i / (k.steps - 1));
     double dx, dy;
-    polar(cx, cy, r + 6, ang, &dx, &dy);
+    polar(cx, cy, r + 8, ang, &dx, &dy);
     cairo_set_source_rgb(cr, 0.80, 0.80, 0.80);
-    cairo_arc(cr, dx, dy, 1.3, 0, 2 * M_PI);
+    cairo_arc(cr, dx, dy, 1.6, 0, 2 * M_PI);
     cairo_fill(cr);
     if (k.steps >= 0 && k.ticks[i][0]) {
       double tx2, ty2;
-      polar(cx, cy, r + 13, ang, &tx2, &ty2);
-      txt(cr, tx2, ty2, k.ticks[i], 8);
+      polar(cx, cy, r + 17, ang, &tx2, &ty2);
+      txt(cr, tx2, ty2, k.ticks[i], 9.5);
     }
   }
   if (k.steps < 0) {
     // continuos: textos de rango y "0" arriba (THRESHOLD/MAKE UP)
     double lx, ly, hx, hy;
-    polar(cx, cy, r + 14, -135, &lx, &ly);
-    polar(cx, cy, r + 14, 135, &hx, &hy);
-    txt(cr, lx, ly, k.lo, 8.5);
-    txt(cr, hx, hy, k.hi, 8.5);
+    polar(cx, cy, r + 18, -135, &lx, &ly);
+    polar(cx, cy, r + 18, 135, &hx, &hy);
+    txt(cr, lx, ly, k.lo, 10);
+    txt(cr, hx, hy, k.hi, 10);
     const ParamDef &d = PARAM_DEFS[k.param];
     if (d.min < 0 && d.max > 0) {
       // "0" sobre el centro solo si el valor nominal cae cerca de arriba
       double a0 = knobAngle(k, 0);
-      if (std::fabs(a0) < 30) txt(cr, cx, cy - r - 13, "0", 8.5);
+      if (std::fabs(a0) < 30) txt(cr, cx, cy - r - 17, "0", 9.5);
       else {
         double z0x, z0y;
-        polar(cx, cy, r + 14, a0, &z0x, &z0y);
-        txt(cr, z0x, z0y, "0", 8.5);
+        polar(cx, cy, r + 18, a0, &z0x, &z0y);
+        txt(cr, z0x, z0y, "0", 9.5);
       }
     }
   }
   // etiqueta y unidad
-  txt(cr, cx, cy - r - 26, k.label, 9.5);
+  txt(cr, cx, cy - r - 33, k.label, 11.5);
   
 
   // cuerpo: envolvente oscura + chapa azul acerada (color del panel de ref.)
@@ -249,22 +249,22 @@ void paint_ui(cairo_t *cr, const double v[P_NPARAMS], double needle) {
   cairo_stroke(cr);
 
   // tornillos de las esquinas (superiores del rack)
-  drawScrew(cr, 40, TITLE_Y, 8);
-  drawScrew(cr, UI_W - 40, TITLE_Y, 8);
+  drawScrew(cr, 42, TITLE_Y, 9);
+  drawScrew(cr, UI_W - 42, TITLE_Y, 9);
 
   // título
-  txt(cr, 90, TITLE_Y, "APOLO", 15, true, 0.95, 0.95, 0.95);
-  txt(cr, 186, TITLE_Y, "G-COMP", 15, true, 0.95, 0.95, 0.95);
+  txt(cr, 92, TITLE_Y, "APOLO", 17, true, 0.95, 0.95, 0.95);
+  txt(cr, 192, TITLE_Y, "G-COMP", 17, true, 0.95, 0.95, 0.95);
 
   // línea redonda interior que enmarca los mandos (ref.)
-  roundRect(cr, 24, 36, UI_W - 48, 392, 12);
+  roundRect(cr, 24, 40, UI_W - 48, 590, 14);
   cairo_set_line_width(cr, 1.2);
   cairo_set_source_rgba(cr, 1, 1, 1, 0.75);
   cairo_stroke(cr);
 
   // VU + tornillo decorativo
   drawVu(cr, needle);
-  drawScrew(cr, VCX, VU_SCREW_Y, 9);
+  drawScrew(cr, VCX, VU_SCREW_Y, 11);
 
   // botón IN (blanco cuando activo, como el ref.; gris apagado en bypass)
   bool in = v[P_BYPASS] > 0.5;
@@ -284,17 +284,17 @@ void paint_ui(cairo_t *cr, const double v[P_NPARAMS], double needle) {
   cairo_set_source(cr, bp);
   cairo_fill(cr);
   cairo_pattern_destroy(bp);
-  txt(cr, IN_X + IN_W / 2, IN_Y + IN_H / 2 + 0.5, "IN", 12,
+  txt(cr, IN_X + IN_W / 2, IN_Y + IN_H / 2 + 0.5, "IN", 13,
       true, in ? 0.08 : 0.75, in ? 0.08 : 0.75, in ? 0.10 : 0.78);
 
   // knobs
   for (const KnobUI &k : KNOBS) drawKnob(cr, k, v[k.param]);
 
   // pie
-  txt(cr, UI_W / 2 + 14, FOOT_Y, "STEREO BUS COMPRESSOR", 9.5, true,
+  txt(cr, UI_W / 2 + 14, FOOT_Y, "STEREO BUS COMPRESSOR", 10.5, true,
       0.85, 0.85, 0.85);
   // OS extra (discreto)
-  txt(cr, OS_X, OS_Y, v[P_OS] > 0.5 ? "OS x4 ON" : "OS x4", 7.5, true,
+  txt(cr, OS_X, OS_Y, v[P_OS] > 0.5 ? "OS x4 ON" : "OS x4", 8.5, true,
       v[P_OS] > 0.5 ? 0.55 : 0.42, v[P_OS] > 0.5 ? 0.72 : 0.42, v[P_OS] > 0.5 ? 0.88 : 0.45);
 }
 
@@ -343,7 +343,7 @@ struct Editor::Impl {
   int hitKnob(double x, double y) {
     for (int i = 0; i < 6; ++i) {
       double dx = x - KNOBS[i].cx, dy = y - KNOBS[i].cy;
-      double rr = KNOBS[i].r + 10;
+      double rr = KNOBS[i].r + 12;
       if (dx * dx + dy * dy <= rr * rr) return i;
     }
     return -1;
