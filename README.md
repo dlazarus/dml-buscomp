@@ -41,6 +41,23 @@ Verificaciones:
 ./build/probe_curve | probe_ar | probe_thd | probe_hpf | probe_meter
 ```
 
+## Referencia de nivel: 0 VU = −18 dBFS
+
+La escala del THRESHOLD está anclada a la referencia clásica: **knob 0 = umbral
+en −18 dBFS a 4:1** (= 0 VU / +4 dBu en una consola alineada). El knob desplaza
+la curva 1:1, y las diferencias de umbral entre ratios son las medidas del
+hardware (a knob 0: 2:1 ≈ −24.8, 10:1 ≈ −14.7 dBFS). Puntos de partida para una
+mezcla con picos nominales a −18:
+
+| Receta | Ratio | THRESHOLD (knob) | GR esperada en picos |
+|---|---|---|---|
+| pegamento suave (solo picos) | 4:1 | +7…+12 (umbral −15…−10) | 1–3 dB |
+| SSL clásico de disco | 4:1 | +2…+6 (umbral −16…−12) | 3–5 dB |
+| apretado / efecto | 10:1 | +4…+10 | 5–8 dB |
+
+Attack 10–30 ms y release .3/.6/AUTO para bus; make-up compensando la GR media.
+Con IN apagado no se aplica make-up (bypass puro, A/B nivelado).
+
 ## Uso en REAPER
 
 Insertar `CLAP: Apolo G-Comp (Apolo)` en un bus. Parámetros: Threshold

@@ -80,6 +80,13 @@ struct GCompDSP {
 
   // --- constantes calibradas (ver docs/CALIBRACION.md) ----------------------
   // Anclaje/rodilla de la curva estática por ratio (fit de rampas del dataset)
+  // Referencia nominal del usuario: 0 VU = -18 dBFS = +4 dBu. El knob 0 del
+  // hardware caía (en la escala del dataset) a -22.1 dBFS a 4:1; desplazamos
+  // +4.1 dB para que KNOB 0 = UMBRAL -18 dBFS a 4:1. Las diferencias medidas
+  // entre ratios se conservan (a knob 0: 2:1 -> -24.8, 10:1 -> -14.7 dBFS).
+  // Solo lo aplica el plugin; las sondas de calibración usan refShift=0.
+  static constexpr double NOM_REF_SHIFT = 4.1;
+  double refShift = 0.0;
   static constexpr double C_KNEE[3] = { -28.9, -22.1, -18.8 };
   static constexpr double W_KNEE[3] = { 1.2, 1.2, 0.4 };
   // taus RC medidos del G384 (metadata_comp_vals), en segundos
@@ -146,8 +153,9 @@ struct GCompDSP {
   inline double curve(double lev) const {
     double rp = 1.0 - 1.0 / RATIO_V[ratio];
     double w = W_KNEE[ratio];
-    double x = (lev - (C_KNEE[ratio] + thrDb)) / w;
-    if (x > 40) return rp * (lev - C_KNEE[ratio] - thrDb);
+    double c = C_KNEE[ratio] + thrDb + refShift;
+    double x = (lev - c) / w;
+    if (x > 40) return rp * (lev - c);
     if (x < -40) return 0.0;
     return rp * w * std::log1p(std::exp(x));
   }

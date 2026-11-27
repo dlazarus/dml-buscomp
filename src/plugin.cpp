@@ -93,6 +93,7 @@ struct MyPlugin : UiSink {
   void refreshCoeffs() {
     for (int i = 0; i < P_NPARAMS; ++i) snap[i] = values[i].load();
     dsp.thrDb = snap[P_THRESHOLD];
+    dsp.refShift = dsp.NOM_REF_SHIFT;   // knob 0 = umbral -18 dBFS (0 VU nominal)
     dsp.mkDb = snap[P_MAKEUP];
     dsp.atk = (int)(snap[P_ATTACK] + 0.5);
     dsp.rel = (int)(snap[P_RELEASE] + 0.5);
