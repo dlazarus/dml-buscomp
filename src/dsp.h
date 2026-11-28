@@ -246,9 +246,16 @@ struct GCompDSP {
 
   inline void updateMeter(double gr) {
     double dt = 1.0 / fs;
-    meter += (gr - meter) * (1.0 - std::exp(-dt / 0.3));
-    // aguja: oscilador 2º orden, fn≈1.1 Hz, zeta≈0.7 (Sifam, ~2 % sobrecurso)
-    double fn = 1.1, z = 0.7, w0 = 2 * M_PI * fn;
+    // Balistica VU real (IEC 60268-17): el promedio electrico full-wave llega al
+    // 99% de la lectura en 300 ms -> polo de tau ~= 65 ms (4.6*tau=300). Antes
+    // usabamos 300 ms de tau, ~5x mas lento que el spec (de ahi la sensacion de
+    // aguja "pegajosa").
+    meter += (gr - meter) * (1.0 - std::exp(-dt / 65e-3));
+    // Aguja: oscilador de 2º orden. Movimientos reales (Simpson 2209, tablas
+    // Ampex): resonancia ~1.1 Hz, amortiguamiento casi critico; el spec pide
+    // sobrecurso 1-1.5% -> zeta=0.8 (e^(-pi*z/sqrt(1-z^2)) = 1.5%). Caida
+    // simetrica a la subida (es mecanica, no tiene asimetria).
+    double fn = 1.1, z = 0.8, w0 = 2 * M_PI * fn;
     ndlV += (w0 * w0 * (meter - ndlX) - 2 * z * w0 * ndlV) * dt;
     ndlX += ndlV * dt;
   }

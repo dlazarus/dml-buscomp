@@ -1,13 +1,13 @@
 // probe_meter: balística de la aguja — escalón 0->10 dB de GR: sobrecurso,
-// tiempo de asentamiento (±0.5 dB), y lectura en régimen. Objetivo: tipo VU
-// (promedio ~300 ms, sobrecurso ~2 %, asentamiento ~0.7-1 s).
+// tiempo de asentamiento y lectura en régimen. Objetivo: spec VU real
+// (IEC 60268-17): 99% en ~300 ms electrico, sobrecurso 1-1.5%, aguja ~1.1 Hz.
 #include <cstdio>
 #include <cmath>
 #include "dsp.h"
 
 int main() {
   GCompDSP d; d.setSampleRate(44100);
-  // forzar GR=10 dB constante: señal por encima de la rodilla 10:1
+  // forzar GR~10 dB constante: señal por encima de la rodilla 10:1
   d.ratio = 2; d.atk = 0; d.rel = 0;
   double amp = 1.0;  // 0 dBFS -> GR ~17; usamos nivel para ~10 dB: -10.5 dBFS
   amp = std::pow(10.0, -10.7 / 20.0);
