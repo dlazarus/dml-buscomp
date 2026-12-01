@@ -3,7 +3,8 @@
 > [!NOTE]
 > **Nota del autor:** no sé programar. Este plugin está hecho íntegramente con *vibe coding* (lo escriben agentes de IA bajo mi dirección, y yo lo pruebo a diario en REAPER). Tampoco soy un experto en GitHub: tenlo en cuenta al leer el código; si abres un issue y tardo en responder, no es desidia — estoy aprendiendo. Mi intención es compartir: como amante del software libre, quiero que cualquiera pueda usarlo, clonarlo y mejorarlo.
 
-<img src="docs/screenshot.png" alt="Frontal de DML BUS-COMP con la aguja del VU desviada por la compresión y la luz del oversampling encendida" width="185" align="right">
+<table><tr>
+<td width="62%" valign="top">
 
 **DML BUS-COMP** es un compresor de estéreo para bus en formato **[CLAP](https://clap.audio)**
 para **Linux (x86‑64)**: C++17 + Cairo, sin frameworks. Está inspirado en los compresores de bus
@@ -13,6 +14,14 @@ de hardware** (serie G384) — la metodología está en `docs/CALIBRACION.md` y 
 El VU es analógico de verdad: aguja con balística IEC 60268‑17 (media eléctrica τ 65 ms, péndulo
 1,1 Hz ζ 0,8 → *overshoot* ~1,3 % igual que la máquina). La luz roja del logo indica
 **oversampling ×4** activo.
+
+</td>
+<td width="38%" valign="top" align="center">
+
+<img src="docs/screenshot.png" alt="Frontal de DML BUS-COMP con la aguja del VU desviada por la compresión y la luz del oversampling encendida" width="185">
+
+</td>
+</tr></table>
 
 ## Qué trae
 
