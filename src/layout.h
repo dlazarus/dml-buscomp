@@ -1,4 +1,8 @@
 #pragma once
+
+// Version del plugin: unica fuente (descriptor CLAP + esquina inf. der. del frontal).
+#define DML_VERSION "0.1.0"
+
 // Geometría del frontal (unidades lógicas). Ventana final 408x819 — el MISMO
 // tamaño que el Neve 1073 (WIN_W/WIN_H idénticos), con escala 1.275.
 // Reproducción vectorial del panel del SSL 500 G-Comp (docs/ref/gcomp-front.png)

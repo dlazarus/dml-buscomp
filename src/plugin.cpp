@@ -41,7 +41,7 @@ static const clap_plugin_descriptor_t PLUGIN_DESC = {
     "DML BUS-COMP",      // name (etiqueta que muestra el host: "CLAP: DML BUS-COMP (DML)")
     "DML",               // vendor
     "", "", "",
-    "1.0.0",
+    DML_VERSION,  // version (macro en layout.h)
     "Compresor de bus estilo SSL 4000 E (Quad Compressor)",
     PLUGIN_FEATURES,
 };

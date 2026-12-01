@@ -3,3 +3,6 @@ data/
 *.o
 *.clap
 gui_*.png
+Media/
+# SDK CLAP: build.sh lo clona si falta (1.2.9) — no versionarlo
+third_party/

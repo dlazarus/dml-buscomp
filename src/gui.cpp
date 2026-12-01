@@ -393,6 +393,20 @@ void paint_ui(cairo_t *cr, const double v[P_NPARAMS], double needle) {
   // pie centrado (el indicador OS vive en el logo "DML" de arriba)
   txt(cr, UI_W / 2, FOOT_Y, "STEREO BUS COMPRESSOR", 10.5, true,
       0.85, 0.85, 0.85);
+
+  // Version en la esquina inferior derecha: 9 px efectivos con escala 1.275.
+  {
+    const char *ver = "v" DML_VERSION;
+    cairo_select_font_face(cr, "sans-serif", CAIRO_FONT_SLANT_NORMAL,
+                           CAIRO_FONT_WEIGHT_NORMAL);
+    cairo_set_font_size(cr, 7.0);
+    cairo_text_extents_t ext;
+    cairo_text_extents(cr, ver, &ext);
+    cairo_set_source_rgba(cr, 0.90, 0.90, 0.92, 0.50);
+    cairo_move_to(cr, UI_W - 3.0 - ext.x_bearing - ext.width,
+                  UI_H - 4.0);   // linea base: texto sin descendentes
+    cairo_show_text(cr, ver);
+  }
 }
 
 // ---------------------------------------------------------------------------

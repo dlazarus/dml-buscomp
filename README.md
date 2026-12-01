@@ -1,75 +1,67 @@
-# DML BUS-COMP — clon del compresor de bus SSL 4000 E (CLAP)
+# DML BUS-COMP
 
-Compresor de bus estéreo estilo SSL 4000 E Series ("Quad Compressor",
-cards 82E26/82E27) para REAPER/Linux, en formato **CLAP** (C++17 + Cairo,
-sin frameworks).
+> [!NOTE]
+> **Nota del autor:** no sé programar. Este plugin está hecho íntegramente con *vibe coding* (lo escriben agentes de IA bajo mi dirección, y yo lo pruebo a diario en REAPER). Tampoco soy un experto en GitHub: tenlo en cuenta al leer el código; si abres un issue y tardo en responder, no es desidia — estoy aprendiendo. Mi intención es compartir: como amante del software libre, quiero que cualquiera pueda usarlo, clonarlo y mejorarlo.
 
-## Características
+<img src="docs/screenshot.png" alt="Frontal de DML BUS-COMP con la aguja del VU desviada por la compresión y la luz del oversampling encendida" width="185" align="right">
 
-- **Detector** L+R (suma antes del rectificador, como el original) con
-  true-peak y HPF de sidechain OFF/30/60/105/125/185 Hz.
-- **Rodilla** dependiente del ratio (log-domino), calibrada contra el
-  dataset de tensión de control del hardware G384
-  ([bthomp23/SSL_bus_compressor_control_voltage_dataset](https://huggingface.co/datasets/bthomp23/SSL_bus_compressor_control_voltage_dataset)):
-  rampas 2:1/4:1/10:1 con error medio 0.09–0.23 dB.
-- **Ratios E puros 2/4/10**, attack .1/.3/1/3/10/30 ms, release
-  .1/.3/.6/1.2/**AUTO** (AUTO = red de dos polos program-dependent
-  ajustada contra las colas CV reales: share rápido A=1−1.3·v/T).
-- **VCA** con 2º armónico −75 dB dominante (gyraf) y CV filtrada.
-- **IN apagado = bypass puro**: sin compresión **ni make-up**, para A/B con
-  niveles iguales (rampa anti-clic 2 ms). Único desvío deliberado del original
-  (en la consola el make-up seguía activo en bypass); ver `docs/ESPEC.md` §4.
-- **VCA con 2º armónico −75 dB** — única distorsión del modelo; **no** hay
-  emulación de transformadores.
-- Medidor VU 0–20 dB "dB COMPRESSION" con aguja amortiguada (~25 FPS).
-- Oversampling x4 opcional (FIR polifásico, toggle "OS x4" bajo el IN).
-- GUI vectorial pura (Cairo) inspirada en el frontal del SSL 500 G-Comp
-  con etiquetas de la serie 4000 E. Ventana X11 reparent (XWayland).
+**DML BUS-COMP** es un compresor de estéreo para bus en formato **[CLAP](https://clap.audio)**
+para **Linux (x86‑64)**: C++17 + Cairo, sin frameworks. Está inspirado en los compresores de bus
+**SSL G‑Series / 4000 E**, con las leyes de detección y balística ajustadas contra **medidas reales
+de hardware** (serie G384) — la metodología está en `docs/CALIBRACION.md` y `docs/CIRCUITO.md`.
 
-## Construir e instalar
+El VU es analógico de verdad: aguja con balística IEC 60268‑17 (media eléctrica τ 65 ms, péndulo
+1,1 Hz ζ 0,8 → *overshoot* ~1,3 % igual que la máquina). La luz roja del logo indica
+**oversampling ×4** activo.
 
-```sh
-./build.sh            # cmake + make; mini-host y probes
-./build.sh install    # copia a ~/.clap/dmdbuscomp.clap (y borra el ssl-bus-comp.clap viejo)
+## Qué trae
+
+- **THRESHOLD / MAKE UP / RATIO (2·4·10) / ATTACK (0,1–30 ms) / RELEASE (0,1–1,2 s + AUTO) / HPF (30–185 Hz + OFF)**, como en la serie 4000 E.
+- Detección con **dos ramas** (rápida/lenta) al estilo del circuito real (carga y reposo), filtrado HPF pre‑detector.
+- **AUTO‑release** con la forma de cola medida en el hardware.
+- **Oversampling ×4** conmutable (clic en el logo) con conmutación sin clics audibles.
+- **VU de compresión** con física de aguja + botón **IN** (bypass real, con ganancia compensada).
+- Calibración −18 dBFS = 0 dBu de referencia de consola.
+- Versión visible en la esquina inferior derecha del frontal (y en el descriptor CLAP).
+
+## Requisitos
+
+- **Linux x86‑64** con `libcairo` y `libX11` (cualquier distro de escritorio; la GUI funciona bajo **Wayland vía XWayland**).
+- Host con soporte **CLAP**: probado en **REAPER 7.84+**. Otros hosts CLAP deberían funcionar; REAPER es la referencia.
+
+## Instalación (usuario)
+
+1. Descarga el zip de la [última release](../../releases) (p. ej. `dmdbuscomp-v0.1.0-linux-x86_64.zip`).
+2. Descomprime y copia `dmdbuscomp.clap` a `~/.clap/`.
+3. En REAPER: **Track → FX → Add → CLAP → DML BUS-COMP** (p. ej. en el bus maestro).
+
+## Compilar desde el código
+
+Dependencias (Arch): `cmake gcc cairo libx11 pkg-config` (Debian/Ubuntu: `build-essential cmake libcairo2-dev libx11-dev pkg-config`).
+
+```bash
+./build.sh          # → build/dmdbuscomp.clap + build/clap_host_test
+./build.sh install  # además copia a ~/.clap/
 ```
 
-Verificaciones:
+`build.sh` clona las cabeceras CLAP 1.2.9 en `third_party/clap` si faltan, compila y ejecuta el
+**mini‑host de pruebas** (params, audio, estado, render de GUI). Debe terminar con `RESULTADO: TODO OK`.
 
-```sh
-./build/clap_host_test build/dmdbuscomp.clap   # mini-host CLAP
-./build/probe_dataset                            # oracle CV del hardware
-./build/probe_curve | probe_ar | probe_thd | probe_hpf | probe_meter
+## Pruebas sin DAW
+
+```bash
+cd build
+./clap_host_test dmdbuscomp.clap  # batería + genera gui_default.png / gui_preview.png
+./probe_ar ./probe_curve ./probe_hpf ./probe_meter ./probe_thd   # ataque/release, curva de transferencia,
+                                                                 # HPF del detector, balística del VU, THD
 ```
 
-## Referencia de nivel: 0 VU = −18 dBFS
+> Nota: `probe_dataset` es el único test que compara contra medidas del hardware G384; necesita el
+> dataset de calibración (`data/cal`, no incluido en el repo). Sin él, se omite.
 
-La escala del THRESHOLD está anclada a la referencia clásica: **knob 0 = umbral
-en −18 dBFS a 4:1** (= 0 VU / +4 dBu en una consola alineada). El knob desplaza
-la curva 1:1, y las diferencias de umbral entre ratios son las medidas del
-hardware (a knob 0: 2:1 ≈ −24.8, 10:1 ≈ −14.7 dBFS). Puntos de partida para una
-mezcla con picos nominales a −18:
+## Licencia y marcas
 
-| Receta | Ratio | THRESHOLD (knob) | GR esperada en picos |
-|---|---|---|---|
-| pegamento suave (solo picos) | 4:1 | +7…+12 (umbral −15…−10) | 1–3 dB |
-| SSL clásico de disco | 4:1 | +2…+6 (umbral −16…−12) | 3–5 dB |
-| apretado / efecto | 10:1 | +4…+10 | 5–8 dB |
-
-Attack 10–30 ms y release .3/.6/AUTO para bus; make-up compensando la GR media.
-Con IN apagado no se aplica make-up (bypass puro, A/B nivelado).
-
-## Uso en REAPER
-
-Insertar `CLAP: DML BUS-COMP (DML)` en un bus. Parámetros: Threshold
-−20..+20, Make Up −5..+15, Attack/Release/Ratio/HPF con detentes, IN
-(bypass puro: sin make-up), OS x4. Interacción: arrastre vertical, rueda
-=paso fino, doble clic=valor nominal. Proyecto de prueba:
-`test-reaper-dml-buscomp.rpp` (necesita `Media/sine220.wav` junto al .rpp).
-
-## Documentación
-
-- `docs/PLAN.md` — fases y estado
-- `docs/CIRCUITO.md` — topología real (gyraf, GroupDIY, DAFx26)
-- `docs/ESPEC.md` — especificación y detentes
-- `docs/CALIBRACION.md` — ajuste contra el dataset + errores residuales
-- `docs/HANDOFF.md` — estado de sesión (reanudar el proyecto)
+- Código: **GPL‑3.0** (ver `LICENSE`).
+- **DML BUS-COMP es un proyecto independiente, educativo y no comercial.** Está *inspirado* en el
+  SSL G‑Series / 4000 E; no está afiliado, autorizado ni respaldado por Solid State Logic. "SSL" es
+  marca de Solid State Console Labs.
