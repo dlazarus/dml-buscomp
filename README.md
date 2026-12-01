@@ -1,4 +1,4 @@
-# Apolo G-Comp — clon del compresor de bus SSL 4000 E (CLAP)
+# DML BUS-COMP — clon del compresor de bus SSL 4000 E (CLAP)
 
 Compresor de bus estéreo estilo SSL 4000 E Series ("Quad Compressor",
 cards 82E26/82E27) para REAPER/Linux, en formato **CLAP** (C++17 + Cairo,
@@ -30,13 +30,13 @@ sin frameworks).
 
 ```sh
 ./build.sh            # cmake + make; mini-host y probes
-./build.sh install    # copia a ~/.clap/ssl-bus-comp.clap
+./build.sh install    # copia a ~/.clap/dmdbuscomp.clap (y borra el ssl-bus-comp.clap viejo)
 ```
 
 Verificaciones:
 
 ```sh
-./build/clap_host_test build/ssl-bus-comp.clap   # mini-host CLAP
+./build/clap_host_test build/dmdbuscomp.clap   # mini-host CLAP
 ./build/probe_dataset                            # oracle CV del hardware
 ./build/probe_curve | probe_ar | probe_thd | probe_hpf | probe_meter
 ```
@@ -60,11 +60,11 @@ Con IN apagado no se aplica make-up (bypass puro, A/B nivelado).
 
 ## Uso en REAPER
 
-Insertar `CLAP: Apolo G-Comp (Apolo)` en un bus. Parámetros: Threshold
+Insertar `CLAP: DML BUS-COMP (DML)` en un bus. Parámetros: Threshold
 −20..+20, Make Up −5..+15, Attack/Release/Ratio/HPF con detentes, IN
 (bypass puro: sin make-up), OS x4. Interacción: arrastre vertical, rueda
 =paso fino, doble clic=valor nominal. Proyecto de prueba:
-`test-reaper-gcomp.rpp` (necesita `Media/sine220.wav` junto al .rpp).
+`test-reaper-dml-buscomp.rpp` (necesita `Media/sine220.wav` junto al .rpp).
 
 ## Documentación
 

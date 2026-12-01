@@ -1,6 +1,6 @@
 #pragma once
 // ---------------------------------------------------------------------------
-// Apolo G-Comp — modelo caja-blanca del compresor de bus SSL 4000 (E/G).
+// DML BUS-COMP — modelo caja-blanca del compresor de bus SSL 4000 (E/G).
 // Calibrado contra el dataset de tensión de control G384 (Thompson &
 // Heilemann 2026, data/cal) y docs/CIRCUITO.md. Una instancia por plugin.
 //

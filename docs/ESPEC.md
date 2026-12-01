@@ -1,4 +1,4 @@
-# ESPEC.md — especificación cerrada del Apolo G-Comp (E pura)
+# ESPEC.md — especificación cerrada del DML BUS-COMP (E pura)
 
 Decisiones de proyecto (27-nov-2026). Fuentes: `docs/CIRCUITO.md`.
 

@@ -20,6 +20,7 @@ if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/src/plugin.cpp)
   set_target_properties(ssl-bus-comp PROPERTIES
     PREFIX ""
     SUFFIX ".clap"
+    OUTPUT_NAME "dmdbuscomp"   # 2-dic: renombrado Apolo->DML (build/dmdbuscomp.clap)
     C_VISIBILITY_PRESET hidden
     CXX_VISIBILITY_PRESET hidden
     VISIBILITY_INLINES_HIDDEN ON
@@ -41,7 +42,7 @@ if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/src/plugin.cpp)
   add_custom_target(install-clap
     COMMAND ${CMAKE_COMMAND} -E make_directory $ENV{HOME}/.clap
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            $<TARGET_FILE:ssl-bus-comp> $ENV{HOME}/.clap/ssl-bus-comp.clap
+            $<TARGET_FILE:ssl-bus-comp> $ENV{HOME}/.clap/dmdbuscomp.clap
     DEPENDS ssl-bus-comp
   )
 endif()

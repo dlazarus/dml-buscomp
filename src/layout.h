@@ -1,6 +1,6 @@
 #pragma once
 // Geometría del frontal (unidades lógicas). Ventana final 408x819 — el MISMO
-// tamaño que el Apolo 1073 (WIN_W/WIN_H idénticos), con escala 1.275.
+// tamaño que el Neve 1073 (WIN_W/WIN_H idénticos), con escala 1.275.
 // Reproducción vectorial del panel del SSL 500 G-Comp (docs/ref/gcomp-front.png)
 // con las etiquetas de la serie 4000 E (ratio 2/4/10, release .1/.3/.6/1.2/AUTO).
 static const double UI_SCALE = 1.275;
@@ -13,7 +13,7 @@ static const int WIN_H = 819;
 static const double PANEL_RAD = 10.0;
 
 // ---- título ---------------------------------------------------------------
-static const double TITLE_Y = 26;           // "APOLO   G-COMP"
+static const double TITLE_Y = 26;           // "DML   BUS-COMP"
 
 // ---- medidor VU ------------------------------------------------------------
 static const double VU_BX = 56, VU_BY = 44, VU_BW = 208, VU_BH = 152;  // bisel
@@ -56,7 +56,10 @@ static const KnobUI KNOBS[6] = {
 };
 
 // ---- extras ----------------------------------------------------------------
-// "APOLO" del titulo es el LED/toggle del oversampling x4 (estilo Neve 1073)
-static const double LOGO_X = 92, LOGO_Y = TITLE_Y;   // centro del texto "APOLO"
-static const double LOGO_HW = 34, LOGO_HH = 12;      // semi-caja util
+// "DML" del titulo es el LED/toggle del oversampling x4 (estilo Neve 1073)
+// 2-dic: renombrado APOLO -> DML; al ser 3 letras (antes 5) el centro se desplaza
+// a la derecha para que el conjunto «DML BUS-COMP» quede centrado en el rack.
+static const double LOGO_X = 100, LOGO_Y = TITLE_Y;  // centro del texto "DML"
+static const double MODEL_X = 192;                   // centro del texto "BUS-COMP"
+static const double LOGO_HW = 24, LOGO_HH = 12;      // semi-caja util (area de clic del LED)
 static const double FOOT_Y = 612;            // "STEREO BUS COMPRESSOR" centrado

@@ -1,5 +1,5 @@
 #pragma once
-// Parámetros del Apolo G-Comp (CLAP ids) — ver docs/ESPEC.md
+// Parámetros de DML BUS-COMP (CLAP ids) — ver docs/ESPEC.md
 enum ParamID {
   P_THRESHOLD = 0,  // -20..+20 dB continuo
   P_MAKEUP    = 1,  // -5..+15 dB continuo

@@ -136,7 +136,7 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <CLAP "CLAP: Apolo G-Comp (Apolo)" com.apolo.gcomp ""
+      <CLAP "CLAP: DML BUS-COMP (DML)" com.dml.buscomp ""
         CFG 4 408 819 ""
         <STATE
           Z2NvbXAxIDAgMyA0IDQgMSAwIDEgMAo=

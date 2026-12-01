@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Apolo G-Comp — construir (y opcionalmente instalar) el plugin CLAP.
-#   ./build.sh           -> build/ssl-bus-comp.clap + build/clap_host_test + probes
-#   ./build.sh install   -> además copia a ~/.clap/
+# DML BUS-COMP — construir (y opcionalmente instalar) el plugin CLAP.
+#   ./build.sh           -> build/dmdbuscomp.clap + build/clap_host_test + probes
+#   ./build.sh install   -> además copia a ~/.clap/dmdbuscomp.clap
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -20,12 +20,14 @@ cd build
 cmake -DCMAKE_BUILD_TYPE=Release .. >/dev/null
 make -j"$(nproc)"
 
-if [ -x ./clap_host_test ] && [ -f ssl-bus-comp.clap ]; then
-  ./clap_host_test ssl-bus-comp.clap | tail -1
+if [ -x ./clap_host_test ] && [ -f dmdbuscomp.clap ]; then
+  timeout 60 ./clap_host_test dmdbuscomp.clap | tail -1
 fi
 
 if [ "${1:-}" = "install" ]; then
   mkdir -p "$HOME/.clap"
-  cp -f ssl-bus-comp.clap "$HOME/.clap/"
-  echo "Instalado en ~/.clap/ssl-bus-comp.clap"
+  # 2-dic: se borra el artefacto viejo (Apolo) para que no queden dos plugins
+  rm -f "$HOME/.clap/ssl-bus-comp.clap" "$HOME/.clap/ssl-bus-comp.dylib" "$HOME/.clap/ssl-bus-comp.so"
+  cp -f dmdbuscomp.clap "$HOME/.clap/"
+  echo "Instalado en ~/.clap/dmdbuscomp.clap (antiguo ssl-bus-comp.clap eliminado)"
 fi

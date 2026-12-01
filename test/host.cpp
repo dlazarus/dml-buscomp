@@ -1,4 +1,4 @@
-// Mini-host CLAP de pruebas para el Apolo G-Comp: carga el .clap, ejercita
+// Mini-host CLAP de pruebas para DML BUS-COMP: carga el .clap, ejercita
 // params/state/proceso y renderiza la GUI a PNG.
 #include <dlfcn.h>
 #include <cmath>
@@ -43,7 +43,7 @@ static void host_noop(const clap_host_t *) {}
 static void host_noop2(const clap_host_t *) {}
 static void host_noop3(const clap_host_t *) {}
 static const clap_host_t HOST = {
-    CLAP_VERSION, nullptr, "clap_host_test", "Apolo", "", "0.1",
+    CLAP_VERSION, nullptr, "clap_host_test", "DML", "", "0.1",
     host_getExt, host_noop, host_noop2, host_noop3,
 };
 
@@ -97,8 +97,8 @@ static bool finiteBuf(const float *p, uint32_t n) {
 }
 
 int main(int argc, char **argv) {
-  const char *path = argc > 1 ? argv[1] : "ssl-bus-comp.clap";
-  printf("== Apolo G-Comp :: mini-host CLAP ==\n");
+  const char *path = argc > 1 ? argv[1] : "dmdbuscomp.clap";
+  printf("== DML BUS-COMP :: mini-host CLAP ==\n");
 
   void *lib = dlopen(path, RTLD_NOW);
   if (!lib) { printf("dlopen: %s\n", dlerror()); return 1; }
@@ -111,8 +111,8 @@ int main(int argc, char **argv) {
   if (!factory) return 1;
   CHECK(factory->get_plugin_count(factory) == 1, "1 plugin en el factory");
   const clap_plugin_descriptor_t *desc = factory->get_plugin_descriptor(factory, 0);
-  CHECK(desc && !strcmp(desc->id, "com.apolo.gcomp"), "descriptor com.apolo.gcomp");
-  const clap_plugin_t *p = factory->create_plugin(factory, &HOST, "com.apolo.gcomp");
+  CHECK(desc && !strcmp(desc->id, "com.dml.buscomp"), "descriptor com.dml.buscomp");
+  const clap_plugin_t *p = factory->create_plugin(factory, &HOST, "com.dml.buscomp");
   CHECK(p != nullptr, "create_plugin");
   if (!p) return 1;
   CHECK(p->init(p), "plugin.init");
@@ -356,13 +356,13 @@ int main(int argc, char **argv) {
   CHECK(v == 4.25, "make-up restaurado desde state");
 
   // GUI PNG offscreen
-  auto render = (int (*)(const char *, const double *, double))dlsym(lib, "apolo_gcomp_render_png");
-  CHECK(render != nullptr, "simbolo apolo_gcomp_render_png");
+  auto render = (int (*)(const char *, const double *, double))dlsym(lib, "dml_buscomp_render_png");
+  CHECK(render != nullptr, "simbolo dml_buscomp_render_png");
   if (render) {
     double shown[8] = {4, 6, 2, 4, 2, 3, 1, 1};  // OS=1: se ve el LED rojo del logo
     CHECK(render("gui_preview.png", shown, 8.3) == 0, "render gui_preview.png");
     // A/B de texturas: misma escena con y sin capas realistas
-    auto setTex = (void (*)(int))dlsym(lib, "apolo_gcomp_set_texfx");
+    auto setTex = (void (*)(int))dlsym(lib, "dml_buscomp_set_texfx");
     if (setTex) {
       setTex(0); CHECK(render("gui_A_plano.png", shown, 8.3) == 0, "render A (plano)");
       setTex(1); CHECK(render("gui_B_texturas.png", shown, 8.3) == 0, "render B (texturas)");

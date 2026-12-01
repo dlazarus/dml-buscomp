@@ -1,6 +1,8 @@
 // ---------------------------------------------------------------------------
-// Apolo G-Comp — clon del compresor de bus SSL 4000 E ("Quad") en CLAP (Linux)
-// Estructura CLAP/X11 calcada del Apolo 1073 (probada en REAPER 7.84).
+// DML BUS-COMP — clon del compresor de bus SSL 4000 E ("Quad") en CLAP (Linux)
+// Estructura CLAP/X11 calcada del Neve 1073 (probada en REAPER 7.84).
+// 2-dic: renombrado Apolo -> DML (decisión del titular): id com.dml.buscomp,
+// nombre "DML BUS-COMP", vendor DML. El plugin viejo (com.apolo.gcomp) se borra.
 // ---------------------------------------------------------------------------
 #include <clap/entry.h>
 #include <clap/plugin.h>
@@ -35,9 +37,9 @@ static const char *const PLUGIN_FEATURES[] = {
 
 static const clap_plugin_descriptor_t PLUGIN_DESC = {
     CLAP_VERSION,
-    "com.apolo.gcomp",   // id
-    "Apolo Bus-Comp",     // name (el id com.apolo.gcomp no cambia: proyectos viejos siguen cargando)
-    "Apolo",             // vendor
+    "com.dml.buscomp",   // id (2-dic: antes com.apolo.gcomp; limpieza total, sin migración)
+    "DML BUS-COMP",      // name (etiqueta que muestra el host: "CLAP: DML BUS-COMP (DML)")
+    "DML",               // vendor
     "", "", "",
     "1.0.0",
     "Compresor de bus estilo SSL 4000 E (Quad Compressor)",
@@ -360,7 +362,7 @@ static bool G_create(const clap_plugin_t *p, const char *api, bool floating) {
   if (m->editor) return false;
   m->editor = Editor::create(m, floating);
   if (!m->editor) {
-    m->log("Apolo Bus-Comp: no se pudo abrir la conexion X11");
+    m->log("DML BUS-COMP: no se pudo abrir la conexion X11");
     return false;
   }
   return true;

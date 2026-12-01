@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// GUI del "Apolo G-Comp": frontal vectorial Cairo del SSL 500 G-Comp (estilo)
+// GUI de "DML BUS-COMP": frontal vectorial Cairo del SSL 500 G-Comp (estilo)
 // con etiquetas serie 4000 E + ventana X11 (reparent, probado en REAPER con el
 // Neve 1073). Sin texturas: degradados y trazos puros; colores tomados de
 // docs/ref/gcomp-front.png.
@@ -85,14 +85,14 @@ void drawScrew(cairo_t *cr, double x, double y, double r) {
   cairo_stroke(cr);
 }
 
-// ---- texturas (capas A/B; ver apolo_gcomp_set_texfx) ------------------------
+// ---- texturas (capas A/B; ver dml_buscomp_set_texfx) ------------------------
 // Con g_tex=0 el panel es el vectorial plano actual; con g_tex=1 se añaden:
 //  1) chapa con veta "hairline" + viñeta de luz desde arriba-izquierda
 //  2) bisel del VU con filo superior claro e inferior oscuro (fresado)
 //  3) reflejo del cristal del reloj (por encima de la aguja)
 //  4) sombra proyectada bajo cada knob
 static int g_tex = 0;
-extern "C" EXPORT void apolo_gcomp_set_texfx(int on) { g_tex = on ? 1 : 0; }
+extern "C" EXPORT void dml_buscomp_set_texfx(int on) { g_tex = on ? 1 : 0; }
 
 static void texPanel(cairo_t *cr) {
   // veta horizontal sutil (cepillado): lineas de alfa infimo, LCG con semilla fija
@@ -337,22 +337,22 @@ void paint_ui(cairo_t *cr, const double v[P_NPARAMS], double needle) {
   drawScrew(cr, UI_W - 42, TITLE_Y, 9);
 
   // título
-  // "APOLO" es el piloto/toggle del oversampling x4 (clic), al estilo del
+  // "DML" es el piloto/toggle del oversampling x4 (clic), al estilo del
   // Neve 1073: con OS activo brilla en rojo brillante con halo radial
   if (v[P_OS] > 0.5) {
     cairo_pattern_t *gl = cairo_pattern_create_radial(LOGO_X, LOGO_Y, 3,
-                                                      LOGO_X, LOGO_Y, 34);
+                                                      LOGO_X, LOGO_Y, 26);
     cairo_pattern_add_color_stop_rgba(gl, 0.0, 1.0, 0.15, 0.08, 0.45);
     cairo_pattern_add_color_stop_rgba(gl, 1.0, 1.0, 0.15, 0.08, 0.0);
     cairo_set_source(cr, gl);
-    cairo_rectangle(cr, LOGO_X - 42, LOGO_Y - 24, 84, 48);
+    cairo_rectangle(cr, LOGO_X - 30, LOGO_Y - 24, 60, 48);
     cairo_fill(cr);
     cairo_pattern_destroy(gl);
-    txt(cr, LOGO_X, LOGO_Y, "APOLO", 17, true, 0.98, 0.16, 0.10);
+    txt(cr, LOGO_X, LOGO_Y, "DML", 17, true, 0.98, 0.16, 0.10);
   } else {
-    txt(cr, LOGO_X, LOGO_Y, "APOLO", 17, true, 0.95, 0.95, 0.95);
+    txt(cr, LOGO_X, LOGO_Y, "DML", 17, true, 0.95, 0.95, 0.95);
   }
-  txt(cr, 198, TITLE_Y, "BUS-COMP", 17, true, 0.95, 0.95, 0.95);
+  txt(cr, MODEL_X, TITLE_Y, "BUS-COMP", 17, true, 0.95, 0.95, 0.95);
 
   // línea redonda interior que enmarca los mandos (ref.)
   roundRect(cr, 24, 40, UI_W - 48, 590, 14);
@@ -390,7 +390,7 @@ void paint_ui(cairo_t *cr, const double v[P_NPARAMS], double needle) {
   for (const KnobUI &k : KNOBS) if (g_tex) texKnobShadow(cr, k.cx, k.cy, k.r);
   for (const KnobUI &k : KNOBS) drawKnob(cr, k, v[k.param]);
 
-  // pie centrado (el indicador OS vive en el logo "APOLO" de arriba)
+  // pie centrado (el indicador OS vive en el logo "DML" de arriba)
   txt(cr, UI_W / 2, FOOT_Y, "STEREO BUS COMPRESSOR", 10.5, true,
       0.85, 0.85, 0.85);
 }
@@ -489,7 +489,7 @@ struct Editor::Impl {
         paint();
         return;
       }
-      // toggle OS: el "APOLO" del titulo (LED rojo cuando activo)
+      // toggle OS: el "DML" del titulo (LED rojo cuando activo)
       if (std::fabs(x - LOGO_X) < LOGO_HW && std::fabs(y - LOGO_Y) < LOGO_HH) {
         setVal(P_OS, val(P_OS) > 0.5 ? 0 : 1);
         paint();
@@ -607,7 +607,7 @@ Editor *Editor::create(UiSink *sink, bool floating) {
   im->dpy = dpy;
   im->scr = DefaultScreen(dpy);
 
-  im->atomRedraw = XInternAtom(dpy, "APOLO_REDRAW", False);
+  im->atomRedraw = XInternAtom(dpy, "DML_REDRAW", False);
   im->atomDelete = XInternAtom(dpy, "WM_DELETE_WINDOW", False);
 
   XSetWindowAttributes at = {};
@@ -624,7 +624,7 @@ Editor *Editor::create(UiSink *sink, bool floating) {
   im->win = w;
 
   if (floating) {
-    XStoreName(dpy, w, "Apolo G-Comp");
+    XStoreName(dpy, w, "DML BUS-COMP");
     XSetWMProtocols(dpy, w, &im->atomDelete, 1);
   } else {
     Atom ei = XInternAtom(dpy, "_XEMBED_INFO", False);
@@ -706,7 +706,7 @@ void Editor::wake() {
 }
 
 // render offscreen para el mini-host / tests
-extern "C" EXPORT int apolo_gcomp_render_png(const char *path, const double *v,
+extern "C" EXPORT int dml_buscomp_render_png(const char *path, const double *v,
                                              double needle) {
   double dv[P_NPARAMS];
   if (v) memcpy(dv, v, sizeof dv);
